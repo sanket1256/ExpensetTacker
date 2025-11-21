@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Transaction | ExpenseFlow</title>
+  <link rel="stylesheet" href="../css/theme-switcher.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #8b5cf6;
+      --accent: #ec4899;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border: rgba(148, 163, 184, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+      z-index: 0;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.2;
+      animation: float 10s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.1); }
+    }
+
+    .orb.one {
+      width: 200px;
+      height: 200px;
+      background: var(--primary);
+      top: 10%;
+      left: 10%;
+    }
+
+    .orb.two {
+      width: 250px;
+      height: 250px;
+      background: var(--secondary);
+      bottom: 10%;
+      right: 10%;
+      animation-delay: 3s;
+    }
+
+    /* Card Container */
+    .card-container {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      position: relative;
+      z-index: 10;
+      animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .Dashboard-btn {
+      position: fixed;
+      top: 2rem;
+      left: 2rem;
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1.5rem;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 100;
+    }
+
+    .Dashboard-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .Dashboard-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    }
+
+    .card-icon svg {
+      width: 32px;
+      height: 32px;
+    }
+
+    /* Step Fields */
+    .step {
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+      transition: all 0.5s ease;
+    }
+
+    .step.active {
+      display: flex;
+      animation: slideIn 0.5s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(50px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    h2 {
+      font-size: 1.875rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .step-subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .progress-bar::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--border);
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+
+    .progress-step {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg-card-hover);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s ease;
+    }
+
+    .progress-step.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .progress-step.completed {
+      background: var(--success);
+      border-color: var(--success);
+      color: white;
+    }
+
+    /* Inputs */
+    .input-group {
+      margin-bottom: 1rem;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.875rem;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.5);
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background: rgba(15, 23, 42, 0.7);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Type selector */
+    .type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .type-option {
+      padding: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .type-option:hover {
+      border-color: var(--primary);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .type-option.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--primary);
+    }
+
+    .type-option.income.selected {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .type-option.expense.selected {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    button {
+      padding: 0.875rem 1.5rem;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Inter', sans-serif;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card);
+      border-color: var(--primary);
+    }
+
+    /* Navigation Buttons */
+    .nav-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .nav-btns button {
+      flex: 1;
+    }
+
+    /* Preview Box */
+    .preview {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: rgba(99, 102, 241, 0.05);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .preview-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.5rem;
+    }
+
+    .preview-content {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Responsive Design */
+    
+    /* Tablet */
+    @media (max-width: 768px) {
+      body {
+        overflow-y: auto;
+        align-items: flex-start;
+        padding: 2rem 1rem;
+      }
+
+      .card-container {
+        width: 100%;
+        max-width: 500px;
+        padding: 2.25rem 2rem;
+        margin: 1rem 0;
+      }
+
+      h2 {
+        font-size: 1.75rem;
+      }
+
+      .step-subtitle {
+        font-size: 0.9375rem;
+      }
+
+      .card-icon {
+        width: 56px;
+        height: 56px;
+      }
+
+      .card-icon svg {
+        width: 28px;
+        height: 28px;
+      }
+
+      .Dashboard-btn {
+        top: 1.5rem;
+        left: 1.5rem;
+        padding: 0.625rem 1.25rem;
+        font-size: 0.875rem;
+      }
+
+      .progress-bar {
+        margin-bottom: 1.75rem;
+      }
+
+      .progress-step {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8125rem;
+      }
+
+      .orb.one {
+        width: 150px;
+        height: 150px;
+      }
+
+      .orb.two {
+        width: 200px;
+        height: 200px;
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 480px) {
+      body {
+        padding: 1rem 0.5rem;
+        min-height: 100vh;
+        height: auto;
+      }
+
+      .card-container {
+        width: 100%;
+        padding: 2rem 1.5rem;
+        margin: 0.5rem 0;
+      }
+
+      .card-header {
+        margin-bottom: 1.5rem;
+      }
+
+      .card-icon {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 0.875rem;
+      }
+
+      .card-icon svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      h2 {
+        font-size: 1.5rem;
+      }
+
+      .step-subtitle {
+        font-size: 0.875rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .Dashboard-btn {
+        top: 1rem;
+        left: 1rem;
+        padding: 0.5rem 1rem;
+        font-size: 0.8125rem;
+      }
+
+      .Dashboard-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .progress-bar {
+        margin-bottom: 1.5rem;
+      }
+
+      .progress-step {
+        width: 24px;
+        height: 24px;
+        font-size: 0.75rem;
+      }
+
+      .input-group {
+        margin-bottom: 0.875rem;
+      }
+
+      .input-group label {
+        font-size: 0.8125rem;
+        margin-bottom: 0.375rem;
+      }
+
+      input,
+      select,
+      textarea {
+        padding: 0.75rem 0.875rem;
+        font-size: 0.9375rem;
+      }
+
+      textarea {
+        min-height: 70px;
+      }
+
+      .type-selector {
+        gap: 0.75rem;
+      }
+
+      .type-option {
+        padding: 0.875rem;
+        font-size: 0.9375rem;
+      }
+
+      button {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.9375rem;
+      }
+
+      .nav-btns {
+        gap: 0.75rem;
+        margin-top: 1.25rem;
+      }
+
+      .preview {
+        margin-top: 1.25rem;
+        padding: 1rem;
+      }
+
+      .preview-label {
+        font-size: 0.8125rem;
+      }
+
+      .preview-content {
+        font-size: 1rem;
+      }
+
+      .orb {
+        filter: blur(60px);
+      }
+
+      .orb.one {
+        width: 120px;
+        height: 120px;
+      }
+
+      .orb.two {
+        width: 150px;
+        height: 150px;
+      }
+    }
+
+    /* Extra Small Mobile */
+    @media (max-width: 360px) {
+      .card-container {
+        padding: 1.75rem 1.25rem;
+      }
+
+      h2 {
+        font-size: 1.375rem;
+      }
+
+      .card-icon {
+        width: 44px;
+        height: 44px;
+      }
+
+      .Dashboard-btn {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.75rem;
+      }
+
+      .progress-step {
+        width: 22px;
+        height: 22px;
+        font-size: 0.6875rem;
+      }
+
+      .type-option {
+        padding: 0.75rem;
+        font-size: 0.875rem;
+      }
+
+      button {
+        padding: 0.625rem 1rem;
+        font-size: 0.875rem;
+      }
+    }
+
+    /* Landscape Mode */
+    @media (max-height: 600px) and (orientation: landscape) {
+      body {
+        padding: 0.5rem;
+        overflow-y: auto;
+      }
+
+      .card-container {
+        padding: 1.5rem;
+        margin: 0.5rem 0;
+      }
+
+      .card-header {
+        margin-bottom: 1rem;
+      }
+
+      .card-icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 0.5rem;
+      }
+
+      h2 {
+        font-size: 1.25rem;
+      }
+
+      .step-subtitle {
+        font-size: 0.8125rem;
+        margin-bottom: 1rem;
+      }
+
+      .progress-bar {
+        margin-bottom: 1rem;
+      }
+
+      .input-group {
+        margin-bottom: 0.75rem;
+      }
+
+      .nav-btns {
+        margin-top: 1rem;
+      }
+
+      .preview {
+        margin-top: 1rem;
+        padding: 0.875rem;
+      }
+
+      .Dashboard-btn {
+        top: 0.5rem;
+        left: 0.5rem;
+        padding: 0.5rem 0.875rem;
+      }
+
+      .orb {
+        display: none;
+      }
+    }
+
+    /* Touch device optimizations */
+    @media (hover: none) and (pointer: coarse) {
+      button,
+      .type-option,
+      input,
+      select,
+      textarea {
+        min-height: 44px; /* Minimum touch target size */
+      }
+
+      .type-option {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <button class="Dashboard-btn" id="goDashboard">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 10L10 3L17 10M4 10V17H7V13H13V17H16V10" stroke-linecap="round"/>
+    </svg>
+    Dashboard
+  </button>
+
+  <div class="card-container">
+    <div class="card-header">
+      <div class="card-icon">
+        <svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2">
+          <path d="M16 8V24M8 16H24" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>Add Transaction</h2>
+      <p class="step-subtitle">Track your income and expenses</p>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-step active" id="progress1">1</div>
+      <div class="progress-step" id="progress2">2</div>
+      <div class="progress-step" id="progress3">3</div>
+    </div>
+
+    <!-- Step 1: Type & Date -->
+    <div class="step active" id="step1">
+      <div class="input-group">
+        <label>Transaction Type</label>
+        <div class="type-selector">
+          <div class="type-option income" data-type="Income">
+            💰 Income
+          </div>
+          <div class="type-option expense selected" data-type="Expense">
+            💸 Expense
+          </div>
+        </div>
+        <input type="hidden" id="typeInput" value="Expense">
+      </div>
+      <div class="input-group">
+        <label>Date</label>
+        <input type="date" id="dateInput" required>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-primary" id="next1">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Category & Description -->
+    <div class="step" id="step2">
+      <div class="input-group">
+        <label>Category</label>
+        <input type="text" id="categoryInput" placeholder="e.g., Food, Transport, Salary" required>
+      </div>
+      <div class="input-group">
+        <label>Description (Optional)</label>
+        <textarea id="descInput" placeholder="Add notes about this transaction"></textarea>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-secondary" id="back1">← Back</button>
+        <button class="btn-primary" id="next2">Next →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Amount & Confirm -->
+    <div class="step" id="step3">
+      <div class="input-group">
+        <label>Amount (₹)</label>
+        <input type="number" id="amountInput" placeholder="0.00" step="0.01" min="0" required>
+      </div>
+      <div class="preview">
+        <div class="preview-label">Transaction Preview</div>
+        <div class="preview-content" id="previewText">-</div>
+      </div>
+      <div class="nav-btns">
+        <button class="btn-secondary" id="back2">← Back</button>
+        <button class="btn-primary" id="saveBtn">Save Transaction</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize
+    const steps = [document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3')];
+    const progressSteps = [document.getElementById('progress1'), document.getElementById('progress2'), document.getElementById('progress3')];
+    let currentStep = 0;
+
+    // Set today's date as default
+    document.getElementById('dateInput').valueAsDate = new Date();
+
+    // Type selector
+    document.querySelectorAll('.type-option').forEach(option => {
+      option.addEventListener('click', function() {
+        document.querySelectorAll('.type-option').forEach(o => o.classList.remove('selected'));
+        this.classList.add('selected');
+        document.getElementById('typeInput').value = this.dataset.type;
+        updatePreview();
+      });
+    });
+
+    // Step navigation
+    function showStep(index) {
+      steps.forEach((s, i) => {
+        s.classList.remove('active');
+        progressSteps[i].classList.remove('active', 'completed');
+      });
+      
+      steps[index].classList.add('active');
+      progressSteps[index].classList.add('active');
+      
+      for (let i = 0; i < index; i++) {
+        progressSteps[i].classList.add('completed');
+      }
+      
+      currentStep = index;
+      updatePreview();
+    }
+
+    // Validation
+    function validateStep(step) {
+      if (step === 0) {
+        const date = document.getElementById('dateInput').value;
+        if (!date) {
+          alert('Please select a date');
+          return false;
+        }
+      } else if (step === 1) {
+        const category = document.getElementById('categoryInput').value.trim();
+        if (!category) {
+          alert('Please enter a category');
+          return false;
+        }
+      } else if (step === 2) {
+        const amount = document.getElementById('amountInput').value.trim();
+        if (!amount || parseFloat(amount) <= 0) {
+          alert('Please enter a valid amount');
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // Navigation buttons
+    document.getElementById('next1').addEventListener('click', () => {
+      if (validateStep(0)) showStep(1);
+    });
+    document.getElementById('back1').addEventListener('click', () => showStep(0));
+    document.getElementById('next2').addEventListener('click', () => {
+      if (validateStep(1)) showStep(2);
+    });
+    document.getElementById('back2').addEventListener('click', () => showStep(1));
+
+    // Dashboard button
+    document.getElementById("goDashboard").addEventListener("click", () => {
+      window.location.href = "../Backend/dashboard.php";
+    });
+
+    // Live Preview
+    const preview = document.getElementById('previewText');
+    function updatePreview() {
+      const type = document.getElementById('typeInput').value;
+      const category = document.getElementById('categoryInput').value.trim();
+      const desc = document.getElementById('descInput').value.trim();
+      const amount = document.getElementById('amountInput').value.trim();
+      const date = document.getElementById('dateInput').value;
+      
+      if (currentStep === 2 && category && amount) {
+        const formattedAmount = parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        const emoji = type === 'Income' ? '💰' : '💸';
+        const dateStr = date ? new Date(date).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : '';
+        preview.innerHTML = `${emoji} <strong>${type}</strong> • ${category}<br>₹${formattedAmount}${dateStr ? ' • ' + dateStr : ''}${desc ? '<br><small style="color: var(--text-secondary)">' + desc + '</small>' : ''}`;
+      } else {
+        preview.innerText = 'Complete the form to see preview';
+      }
+    }
+
+    ['typeInput', 'categoryInput', 'descInput', 'amountInput', 'dateInput'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updatePreview);
+    });
+
+    // Save Transaction
+    document.getElementById('saveBtn').addEventListener('click', async () => {
+      if (!validateStep(2)) return;
+
+      const date = document.getElementById('dateInput').value;
+      const type = document.getElementById('typeInput').value;
+      const category = document.getElementById('categoryInput').value.trim();
+      const description = document.getElementById('descInput').value.trim();
+      const amount = document.getElementById('amountInput').value.trim();
+
+      const formData = new FormData();
+      formData.append('date', date);
+      formData.append('type', type);
+      formData.append('category', category);
+      formData.append('description', description);
+      formData.append('amount', amount);
+
+      // Disable button during save
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        const response = await fetch('../Backend/add-expense.php', {
+          method: 'POST',
+          body: formData
+        });
+        
+        // Check if redirect happened (successful save)
+        if (response.redirected || response.url.includes('dashboard.php')) {
+          // Smooth transition before redirect
+          document.body.style.transition = 'opacity 0.3s ease';
+          document.body.style.opacity = '0';
+          setTimeout(() => {
+            window.location.href = '../Backend/dashboard.php';
+          }, 300);
+        } else {
+          // Handle error response
+          const text = await response.text();
+          if (text.includes('alert')) {
+            document.body.insertAdjacentHTML('beforeend', text);
+          } else {
+            alert('Error saving transaction. Please try again.');
+          }
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Save Transaction';
+        }
+      } catch (error) {
+        alert('Error saving transaction. Please try again.');
+        console.error(error);
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Transaction';
+      }
+    });
+  </script>
+
+  <!-- Theme Switcher -->
+  <script src="../js/theme-switcher.js"></script>
+</body>
+</html>
